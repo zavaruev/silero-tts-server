@@ -16,6 +16,7 @@ services:
       - CUDA_VISIBLE_DEVICES=0
       - PORT=${PORT:-5053}
       - SILERO_VOICE=${SILERO_VOICE:-baya}
+      - SILERO_MODEL=${SILERO_MODEL:-/models/v5_6_ru.pt}
       # In the conda-based PyTorch image libcudart lives in /opt/conda/lib,
       # which is not on the dynamic loader path by default.
       - LD_LIBRARY_PATH=/opt/conda/lib:/usr/local/nvidia/lib:/usr/local/nvidia/lib64
