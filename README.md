@@ -57,6 +57,18 @@ curl -fsS http://localhost:5053/health
 # {"status":"ok","model":"v5_6_ru.pt","device":"cuda","ready":true,"speakers":["aidar",...]}
 ```
 
+### Two instances
+
+The compose file starts one container on host GPU `0`. To run a second
+instance on the next GPU, copy this directory into a separate Compose project
+and change three values in its `docker-compose.yml`: set
+`deploy.resources.reservations.devices[0].device_ids` to `['1']`, set `PORT`
+(and the matching value in that project's `.env`) to a free host port, for
+example `5054`, and rename `container_name`, for example `silero-tts-2`. Keep
+`CUDA_VISIBLE_DEVICES=0` unchanged — `device_ids` selects the host GPU, and
+the container sees only that GPU as index 0. Both projects share the same
+baked-in model, so no second download is needed.
+
 ## REST API
 
 ### `POST /v1/audio/speech`
