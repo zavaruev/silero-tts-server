@@ -64,6 +64,13 @@ README_SPEAKERS = ["aidar", "baya", "kseniya", "xenia", "eugene"]
 _speakers = getattr(model, "speakers", None) or README_SPEAKERS
 SPEAKERS = [s for s in _speakers if s and s != "random"] or README_SPEAKERS
 
+# A bad SILERO_VOICE would otherwise fail inside the warm-up with a cryptic
+# model error *before* uvicorn opens the port. Fail loudly at import instead.
+if DEFAULT_SPEAKER not in SPEAKERS:
+    raise RuntimeError(
+        f"SILERO_VOICE={DEFAULT_SPEAKER!r} is not one of {', '.join(SPEAKERS)}"
+    )
+
 # apply_tts is a blocking GPU/CPU call: serialized, and FastAPI runs sync
 # endpoints in a threadpool, so one request at a time reaches it.
 _synth_lock = threading.Lock()
