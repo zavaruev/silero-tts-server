@@ -1,0 +1,30 @@
+services:
+  tts:
+    build: .
+    image: silero-tts:latest
+    container_name: silero-tts
+    shm_size: '1gb'
+    deploy:
+      resources:
+        reservations:
+          devices:
+            - driver: nvidia
+              capabilities: [gpu]
+              device_ids: ['0']
+    environment:
+      # One GPU is passed through by device_ids; its index inside the container is always 0.
+      - CUDA_VISIBLE_DEVICES=0
+      - PORT=${PORT:-5053}
+      - SILERO_VOICE=${SILERO_VOICE:-baya}
+      # In the conda-based PyTorch image libcudart lives in /opt/conda/lib,
+      # which is not on the dynamic loader path by default.
+      - LD_LIBRARY_PATH=/opt/conda/lib:/usr/local/nvidia/lib:/usr/local/nvidia/lib64
+    ports:
+      - "${PORT:-5053}:${PORT:-5053}"
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD-SHELL", "curl -fsS \"http://localhost:$${PORT:-5053}/health\" || exit 1"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 120s

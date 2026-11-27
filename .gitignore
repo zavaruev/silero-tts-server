@@ -1,0 +1,10 @@
+# Local configuration
+.env
+
+# Python caches
+__pycache__/
+*.py[cod]
+.pytest_cache/
+
+# Local build output
+build.log
