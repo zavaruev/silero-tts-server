@@ -1,0 +1,8 @@
+# Host-side dependencies for the two text-preparation self-tests.
+# The container image inherits these from coqui-tts:latest; installing them
+# here lets a fresh clone run `python num2ru.py` / `python yo_restore.py`
+# without downloading the multi-gigabyte TTS stack.
+num2words
+# Numeral agreement uses pymorphy3; without it num2ru falls back to bare
+# cardinals and the self-test fails. Pin the same version as coqui-tts-server.
+pymorphy3==2.0.6
