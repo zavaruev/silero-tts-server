@@ -26,7 +26,9 @@ multi-gigabyte base. **Build the coqui image first, from the
 coqui-tts-server repository, and keep this exact tag:**
 
 ```sh
+cd ../coqui-tts-server
 docker build -t coqui-tts:latest .
+cd -
 ```
 
 Then build this image:
@@ -124,15 +126,17 @@ Both steps run **before** synthesis, so every caller gets the same treatment:
 2. `yo_restore.py` restores the Russian letter `ё` from an unambiguous
    whitelist and strips U+0301 combining accents. Homographs are untouched.
 
-Both modules have self-tests: run `python num2ru.py` and `python yo_restore.py`
-from the repository root (they exit non-zero if any case fails).
+Both modules have self-tests. Install their host-side dependencies first
+(`pip install -r requirements.txt`), then run `python num2ru.py` and
+`python yo_restore.py` from the repository root; they exit non-zero if any
+case fails.
 
 ## Configuration
 
 | Variable | Default | Purpose |
 |---|---|---|
 | `PORT` | `5053` | Container and published HTTP port; also used by the health check. |
-| `SILERO_VOICE` | `baya` | Default speaker used by the warm-up and by requests that omit `voice`. |
+| `SILERO_VOICE` | `baya` | Default speaker used by the warm-up and by requests that omit `voice`. It must be one of the five speakers above; an invalid value prevents startup before the HTTP port opens, so requests never see a 400 for it. |
 | `SILERO_MODEL` | `/models/v5_6_ru.pt` | Path to the model baked into the image; normally left alone. |
 
 `LD_LIBRARY_PATH` is set in the compose file because the base PyTorch image
